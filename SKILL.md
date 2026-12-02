@@ -1,6 +1,6 @@
 ---
 name: browser-visual-ux-qa
-description: Simulate a real user in a real browser, capture full-page screenshots across mobile/tablet/desktop and light/dark, audit every screenshot visually and against the source code, fix root causes, redeploy and re-verify with before/after evidence. Use for "QA visual", "revisa la UI/UX", "simula al usuario", "screenshot QA", "fix all buttons/layout", "make it look perfect", or any request to make a web app or PWA look and work right.
+description: Simulate a real user in a real browser, capture full-page screenshots across mobile/tablet/desktop and light/dark (including authenticated routes), audit every screenshot visually and against the source code, fix root causes, redeploy and re-verify with before/after evidence. Use for "QA visual", "revisa la UI/UX", "simula al usuario", "screenshot QA", "visual debugging", "route-wide UI audit", "fix all buttons/layout", or any request to make a web app or PWA look and work right.
 ---
 
 # Browser Visual UX/UI QA
@@ -111,3 +111,8 @@ Smallest root-cause fix, plus high-confidence siblings. No masking with disabled
 - [ ] All 🔴 and 🟠 issues fixed and re-verified live with after screenshots
 - [ ] Throwaway users and test data deleted; real user data untouched
 - [ ] Report delivered: cards, issue trees, priority table, fixes with commit hashes, remaining 🟡/🟢
+
+## Auth Ladder & Route Archetypes (merged from visual-debuging-skill)
+
+- **Auth resolution ladder (for protected routes):** existing cookie/session env → API login endpoint from code → throwaway seeded audit user → UI login flow with cookie export. Verify no redirect before capturing.
+- **Route inventory archetype flags:** tag routes where standard DOM/screenshot rules need care: `CANVAS_OPAQUE`, `IFRAME_BLOCKED`, `ANIMATED`, `VIRTUALIZED`, `SW_CACHED`, `MEDIA_OPAQUE`.
