@@ -1,6 +1,6 @@
 ---
 name: browser-visual-ux-qa
-description: Simulate a real user in a real browser, capture full-page screenshots across mobile/tablet/desktop and light/dark (including authenticated routes), audit every screenshot visually and against the source code, fix root causes, redeploy and re-verify with before/after evidence. Use for "QA visual", "revisa la UI/UX", "simula al usuario", "screenshot QA", "visual debugging", "route-wide UI audit", "fix all buttons/layout", or any request to make a web app or PWA look and work right.
+description: Simulate a real user in a real browser, capture full-page screenshots and native animated flow videos across mobile/tablet/desktop and light/dark (including authenticated routes), ingest videos and screenshots directly via multimodal read_file (never frame grids), audit visuals/animations against the source code, fix root causes, redeploy and re-verify with before/after evidence. Use for "QA visual", "revisa la UI/UX", "simula al usuario", "screenshot QA", "video QA", "animation QA", "visual debugging", "route-wide UI audit", "fix all buttons/layout", or any request to make a web app or PWA look and work right.
 ---
 
 # Browser Visual UX/UI QA
@@ -27,7 +27,11 @@ From the nav/menu, list 10–20 real jobs a user does, each with ≥6 steps, pri
 
 ## Phase 2 — Simulate in a browser
 
-Use the available browser (Playwright, the in-app browser, or Chrome). Before writing automation against a library API (Playwright, Puppeteer, framework test utils), check its current docs with Context7 (resolve the library id first, always pass a topic) and match the installed version. Matrix: 390×844 mobile first (PWAs), 768×1024 tablet, 1440×900 desktop; `colorScheme` light and dark. Settle deterministically: `networkidle`, fonts loaded, animations disabled, +500 ms. Screenshot full page after every meaningful step with ordered names `NN-workflow-step-viewport-theme.png`.
+Use the available browser (Playwright, `chrome-devtools-mcp`, VUDA, the in-app browser, or Chrome). Before writing automation against a library API (Playwright, Puppeteer, framework test utils), check its current docs with Context7 (resolve the library id first, always pass a topic) and match the installed version. Matrix: 390×844 mobile first (PWAs), 768×1024 tablet, 1440×900 desktop; `colorScheme` light and dark.
+
+Capture BOTH:
+1. **Static settled views:** settle deterministically (`networkidle`, fonts loaded, +500 ms) and screenshot full page after each meaningful step with ordered names `NN-workflow-step-viewport-theme.png`.
+2. **Native animated flow videos (MANDATORY for transitions, modals, drawers, scroll, loading skeletons, players, and posture changes):** keep animations **enabled** and record 10–30 s clips per flow (`NN-workflow-viewport-theme.mp4` or `.webm`) using `chrome-devtools-mcp` (`screencast_start` / `screencast_stop`), Playwright `newContext({ recordVideo: { dir, size } })`, VUDA `record_user_flow_video`, `xcrun simctl io booted recordVideo --codec=h264` (iOS Simulator), or `scrcpy --no-playback --record=...` (Android). For production replays, export PostHog (`posthog.megawebs.com`) to MP4 (built-in Export to MP4 or `rrvideo --input events.json --output replay.mp4`) or download Jam.dev `.mp4`.
 
 Collect automatically on every step:
 - console errors, `pageerror`, responses ≥400, requests >1 s
@@ -52,15 +56,17 @@ Minimal probe (inject with `page.evaluate`):
 }
 ```
 
-## Phase 3 — Look at every screenshot
+## Phase 3 — Inspect every video and screenshot natively
 
-Open each image with the image/vision tool. For each one:
-1. Describe it completely: layout, colors, hierarchy, what is above the fold, what the user is supposed to do next.
-2. Ask: what looks wrong, broken, cramped, inconsistent, ugly or confusing here?
+- **Direct multimodal video ingestion (MANDATORY):** On natively multimodal runtimes (Gemini / Antigravity), call `read_file` **directly** on every recorded `.mp4`/`.webm` video (and audio if present). **Never** extract `ffmpeg` frame grids, contact sheets, or frame dumps to inspect videos. On non-multimodal runtimes (Codex / Claude Code), delegate video review to `agy -p` + `read_file` instead of building frame grids.
+- Open every screenshot with the image/vision tool as well. For each video and screenshot:
+1. Describe it completely: layout, colors, hierarchy, motion/transitions, what is above the fold, and what the user is supposed to do next.
+2. Ask: what looks wrong, broken, janky, cramped, inconsistent, ugly, or confusing here?
 
 Every five screenshots, review the last five together; at the end, review the last half together. Compare the same screen across viewports and themes.
 
 Check each category:
+- Motion & animations (from native video): jank, dropped frames, stuttering drawers/modals/sheets, skeleton-to-content jumps, hydration CLS, black frames on rotation/posture change, floating bar jump/overlap during scroll, toast/feedback timing, and media playback sync
 - Broken visuals: overflow, clipping, overlap, z-index, misalignment, layout shift, fixed bars covering content, safe-area insets
 - Consistency: color, radius, shadow, button variants, icon style, spacing scale, component variants
 - Spacing/alignment: uneven margins (give px estimates), cramped rows, orphan elements
@@ -105,8 +111,8 @@ Smallest root-cause fix, plus high-confidence siblings. No masking with disabled
 
 ## Completion gate
 
-- [ ] Every workflow ran end to end at mobile light + dark (and tablet/desktop for layout views)
-- [ ] Every screenshot was opened and described; no sampling
+- [ ] Every workflow ran end to end at mobile light + dark (and tablet/desktop for layout views), with animated flow `.mp4`/`.webm` clips recorded for interactive/transition flows
+- [ ] Every video and screenshot was ingested directly via multimodal `read_file` (zero frame grids); no sampling
 - [ ] Zero console errors, zero responses ≥400 that the user did not cause, no horizontal overflow
 - [ ] All 🔴 and 🟠 issues fixed and re-verified live with after screenshots
 - [ ] Throwaway users and test data deleted; real user data untouched
