@@ -1,6 +1,6 @@
 ---
 name: browser-visual-ux-qa
-description: Simulate a real user in a real browser, capture full-page screenshots and native animated flow videos across mobile/tablet/desktop and light/dark (including authenticated routes), ingest videos and screenshots directly via multimodal read_file (never frame grids), audit visuals/animations against the source code, fix root causes, redeploy and re-verify with before/after evidence. Use for "QA visual", "revisa la UI/UX", "simula al usuario", "screenshot QA", "video QA", "animation QA", "visual debugging", "route-wide UI audit", "fix all buttons/layout", or any request to make a web app or PWA look and work right.
+description: Unified end-to-end visual, animated-video, mobile-forensic, and repo-wide UX/UI QA and optimization skill. Simulate real users across mobile/tablet/desktop and light/dark, capture full-page screenshots and native animated flow videos, ingest media directly via multimodal read_file (never frame grids), run safe-area/floating-element sibling sweeps and deletion-first redundancy hardening, fix shared root causes, redeploy, and prove with before/after evidence. Use for "QA visual", "revisa la UI/UX", "simula al usuario", "screenshot QA", "video QA", "animation QA", "mobile UI bug hunt", "optimize UI", "live product verification", "visual debugging", "route-wide UI audit", or any request to make a web app, PWA, or mobile UI look and work right.
 ---
 
 # Browser Visual UX/UI QA
@@ -118,7 +118,28 @@ Smallest root-cause fix, plus high-confidence siblings. No masking with disabled
 - [ ] Throwaway users and test data deleted; real user data untouched
 - [ ] Report delivered: cards, issue trees, priority table, fixes with commit hashes, remaining 🟡/🟢
 
-## Auth Ladder & Route Archetypes (merged from visual-debuging-skill)
+## Auth Ladder & Route Archetypes
 
 - **Auth resolution ladder (for protected routes):** existing cookie/session env → API login endpoint from code → throwaway seeded audit user → UI login flow with cookie export. Verify no redirect before capturing.
 - **Route inventory archetype flags:** tag routes where standard DOM/screenshot rules need care: `CANVAS_OPAQUE`, `IFRAME_BLOCKED`, `ANIMATED`, `VIRTUALIZED`, `SW_CACHED`, `MEDIA_OPAQUE`.
+
+## Specialized Modes & Forensic Sweeps (Unified)
+
+### A. Live-Production Black-Box Verification Mode
+Use when asked for a strict live-site end-user pass without inspecting or editing code first:
+- Test only the live production URL across three user contexts: **anonymous visitor**, **fresh signup**, and **existing account**.
+- Refresh after every mutation to verify persistence.
+- Enforce hard budgets so coverage beats depth: **3 attempts or >10 steps → mark `BLOCKED` and move on**; **>15 s submit hang → capture Network, mark `FAIL`, and move on**.
+- Deliver a pass/fail/blocked workflow ledger backed by screenshots and animated flow `.mp4`/`.webm` clips.
+
+### B. Mobile-First Forensic Safe-Area & Sibling Sweep
+Whenever mobile layout, sticky bars, safe areas, or floating overlays break on one screen, sweep the whole repo for the same class before fixing:
+- Grep for: `env\(safe-area-inset-(top|bottom)`, `fixed (top|bottom)-`, `sticky top-0`, `bottom-0`, `z-floating|z-overlay|z-modal|z-sheet|z-mini-player`, `shell-bottom-offset|bottom-nav-height`, `pb-|padding-bottom|calc\(`, `FAB|mini-player|sticky submit|support widget|promo banner`, `flex-wrap`, `TabsTrigger`.
+- Fix shared primitives in order: (1) safe-area variables & shell spacing math → (2) bottom-clearance for nav/mini-player/sticky bars → (3) floating-layer offsets & collisions → (4) badge/pill/chip/tab/truncation primitives → (5) route-local issues.
+- Verify on real animated mobile clips (including scroll and rotation/foldable posture changes via `xcrun simctl io booted recordVideo`, `scrcpy --record`, or Playwright mobile `recordVideo`) and state the explicit remaining unresolved count.
+
+### C. Repo-Wide UI Optimization & Deletion-First Hardening
+When improving an existing product UI across a repo:
+- Preserve ~80% of the existing visual language, navigation structure, routes, controls, and business logic; never turn cleanup into a redesign rewrite.
+- Grep risky global CSS drift before editing: `!important`, `position: fixed|sticky`, `z-index`, `100vh`, `overflow: hidden`, `.modal`, `.dialog`, `[role="dialog"]`; narrow or replace with shared tokens rather than adding new global overrides.
+- **Deletion-first redundancy audit (`one concept = one decision surface`):** on conversion, pricing, and checkout flows, delete duplicate CTAs, repeated sticky/in-page checkout summaries, hero blocks repeating plan tables below, and cards adding no new decision before polishing styles.
